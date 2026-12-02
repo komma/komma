@@ -47,38 +47,17 @@ final class URIImpl implements URI {
 	URIImpl(boolean hierarchical, String scheme, String authority,
 			String device, boolean absolutePath, String[] segments,
 			String query, String fragment) {
-		int hashCode = 0;
-		// boolean Iri = false;
-
-		if (hierarchical) {
-			++hashCode;
-		}
-		if (absolutePath) {
-			hashCode += 2;
-		}
-		if (scheme != null) {
-			hashCode ^= scheme.toLowerCase().hashCode();
-		}
-		if (authority != null) {
-			hashCode ^= authority.hashCode();
-			// Iri = Iri || containsNonASCII(authority);
-		}
-		if (device != null) {
-			hashCode ^= device.hashCode();
-			// Iri = Iri || containsNonASCII(device);
-		}
-		if (query != null) {
-			hashCode ^= query.hashCode();
-			// Iri = Iri || containsNonASCII(query);
-		}
-		if (fragment != null) {
-			hashCode ^= fragment.hashCode();
-			// Iri = Iri || containsNonASCII(fragment);
-		}
-
+		// combine all parts in order (instead of XOR) to avoid collisions for
+		// repeated or swapped path segments (see issue #53)
+		int hashCode = (hierarchical ? 1 : 0) + (absolutePath ? 2 : 0);
+		hashCode = 31 * hashCode
+				+ (scheme == null ? 0 : scheme.toLowerCase().hashCode());
+		hashCode = 31 * hashCode + hash(authority);
+		hashCode = 31 * hashCode + hash(device);
+		hashCode = 31 * hashCode + hash(query);
+		hashCode = 31 * hashCode + hash(fragment);
 		for (int i = 0, len = segments.length; i < len; i++) {
-			hashCode ^= segments[i].hashCode();
-			// Iri = Iri || containsNonASCII(segments[i]);
+			hashCode = 31 * hashCode + segments[i].hashCode();
 		}
 
 		this.hashCode = hashCode;
@@ -312,6 +291,10 @@ final class URIImpl implements URI {
 						hierarchical ? uri.authority() : uri.opaquePart())
 				&& equals(device, uri.device()) && equals(query, uri.query())
 				&& equals(fragment, uri.fragment()) && segmentsEqual(uri);
+	}
+
+	private static int hash(String s) {
+		return s == null ? 0 : s.hashCode();
 	}
 
 	// Tests whether this URI's path segment array is equal to that of the
