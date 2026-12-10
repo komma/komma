@@ -35,6 +35,7 @@ import net.enilink.komma.common.notify.INotification;
 import net.enilink.komma.common.notify.INotificationListener;
 import net.enilink.komma.common.notify.NotificationSupport;
 import net.enilink.komma.core.*;
+import net.enilink.komma.dm.IDataManager;
 import net.enilink.komma.dm.IDataManagerFactory;
 import net.enilink.komma.dm.change.IDataChange;
 import net.enilink.komma.dm.change.IDataChangeListener;
@@ -412,6 +413,11 @@ public abstract class ModelSetSupport implements IModelSet.Internal, ModelSet, B
 	@Override
 	public IDataManagerFactory getDataManagerFactory() {
 		return state().getDmFactory();
+	}
+
+	@Override
+	public IDataManager createDataManager() {
+		return getDataManagerFactory().get();
 	}
 
 	@Override

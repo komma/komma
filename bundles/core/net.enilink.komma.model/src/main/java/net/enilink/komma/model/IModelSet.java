@@ -24,6 +24,7 @@ import net.enilink.komma.common.notify.INotificationListener;
 import net.enilink.komma.common.notify.INotifier;
 import net.enilink.komma.common.util.WrappedException;
 import net.enilink.komma.core.*;
+import net.enilink.komma.dm.IDataManager;
 import net.enilink.komma.dm.IDataManagerFactory;
 import net.enilink.komma.dm.change.IDataChangeSupport;
 import net.enilink.komma.model.base.ModelSetSupport;
@@ -67,6 +68,21 @@ public interface IModelSet extends INotifier<INotification> {
 		 * @return The data manager factory
 		 */
 		IDataManagerFactory getDataManagerFactory();
+
+		/**
+		 * Creates a data manager that changes the data of models on behalf of
+		 * the current caller, for example when a model is loaded with
+		 * {@link IModel#load(java.io.InputStream, java.util.Map)}.
+		 * <p>
+		 * The default implementation returns a new data manager of
+		 * {@link #getDataManagerFactory()}. Model sets may wrap it, for
+		 * example to check the access rights of the caller.
+		 * <p>
+		 * The caller must close the returned data manager.
+		 * 
+		 * @return A new data manager
+		 */
+		IDataManager createDataManager();
 
 		/**
 		 * Returns a factory for entity managers.
