@@ -171,7 +171,7 @@ public abstract class SerializableModelSupport implements IModel.Internal,
 			throws IOException {
 		final List<INamespace> namespaces = new ArrayList<>();
 		final IDataManager dm = ((IModelSet.Internal) getModelSet())
-				.getDataManagerFactory().get();
+				.createDataManager();
 		final ReconstructNodeIds nodeIdMapper = getModelSet().isPersistent() ? null
 				: new ReconstructNodeIds();
 		try {
